@@ -43,6 +43,7 @@ class Extras(models.Model):
         return self.extra
 
 
+
 class Car(models.Model):
 
     gyarto_id = models.ForeignKey(Gyarto, on_delete=models.CASCADE, related_name='gyarto_id')

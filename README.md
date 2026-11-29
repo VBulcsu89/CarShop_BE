@@ -1,4 +1,4 @@
-Admin belépés: admin / Valtoztasd123!
+superuser Admin belépés: admin / qwertzu8
 Teszt felhasználó: teszt / qwertzu8
 Felhasználó #1: Zsolt_Zs / qwertzu8
 

@@ -81,18 +81,18 @@ User = get_user_model()
 
 class SerRegister(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, validators=[validate_password])
-    password2 = serializers.CharField(write_only=True)
+    passwordAgain = serializers.CharField(write_only=True)
 
     class Meta:
         model= User
-        fields = ['username','email','password','password2']
+        fields = ['username','email','password','passwordAgain']
 
     def validate(self, attrs):
-        if attrs["password"] == attrs["password2"]:
-            attrs.pop("password2")
+        if attrs["password"] == attrs["passwordAgain"]:
+            attrs.pop("passwordAgain")
             return attrs
         else:
-            raise serializers.ValidationError({"password2": "A két jelszó nem egyezik."})
+            raise serializers.ValidationError({"passwordAgain": "A két jelszó nem egyezik."})
 
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)

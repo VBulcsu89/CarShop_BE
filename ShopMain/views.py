@@ -6,19 +6,9 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from .models import Car
 from .Serializers import SerRegister, SerCar, SerHome, SerDes
 
-#def szur_adatok(qs, params):
-#    if v := params.get("gyarto"):
-#        qs = qs.filter(gyarto_id=v)
-#    if v := params.get("model"):
-#        qs = qs.filter(model_Id=v)
-#    if v := params.get("type"):
-#        qs = qs.filter(type_id=v)
-#    return qs
-
 @api_view(["GET"])
 def view_home(request):
     cars = Car.objects.select_related("gyarto_id", "model_Id", "type_id")
-    #car_s = szur_adatok(cars, request.query_params)
     return Response(SerHome(cars, many=True).data)
 
 
@@ -71,7 +61,7 @@ def view_des_id(request, pk):
         if (ser.is_valid()):
             ser.save()
             return Response(ser.data)
-        else: return Response(ser.errors, status=400)
+        else: return Response({"detail": "Ehhez nincs jogosultágod."}, status=400)
 
     #DELETE
     elif request.method == "DELETE":

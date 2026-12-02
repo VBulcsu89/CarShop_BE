@@ -24,12 +24,23 @@ class Model(models.Model):
 
 class Type(models.Model):
 
+    Drive_METHOD_CHOICES = [
+        (1, "Elsőkerék"),
+        (2, "Hátsókerék"),
+        (3, "Összkerék"),
+    ]
+    gearbox_CHOICES = [
+        (1, "Manuális"),
+        (2, "Automata"),
+        (3, "Fél-automata"),
+    ]
+
     model_Id = models.ForeignKey(Model, on_delete=models.CASCADE, related_name='Tipusa')
     eng_volume = models.CharField(max_length=255)
     type = models.CharField(max_length=255)
-    drive_method = models.IntegerField(max_length=255)
+    drive_method = models.IntegerField(choices=Drive_METHOD_CHOICES)
     le = models.IntegerField()
-    gearbox = models.IntegerField(max_length=255)
+    gearbox = models.IntegerField(choices=gearbox_CHOICES)
 
     def __str__(self):
         return f'{self.type}'

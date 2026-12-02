@@ -3,6 +3,7 @@ from rest_framework.serializers import ModelSerializer
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 
 class SerGyarto(ModelSerializer):
@@ -61,7 +62,7 @@ class SerHome(serializers.ModelSerializer):
         model = Car
         fields = ["id", "gyarto", "model", "eng_volume", "type",
                   "drive_method", "le", "gearbox",
-                  "colour", "registration_date", "price_eur","images"]
+                  "colour", "registration_date", "price_eur","images","mileages_km"]
 
 
 class SerDes(SerHome):
@@ -96,3 +97,12 @@ class SerRegister(serializers.ModelSerializer):
 
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
+
+class SerToken(TokenObtainPairSerializer):
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+        token["username"] = user.username
+        token["is_staff"] = user.is_staff
+        token["is_superuser"] = user.is_superuser
+        return token

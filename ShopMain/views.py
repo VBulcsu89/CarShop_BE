@@ -17,7 +17,7 @@ def view_home(request):
 
 
 @api_view(["GET","POST"])
-#@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated])
 def view_des(request):
 
     #GET

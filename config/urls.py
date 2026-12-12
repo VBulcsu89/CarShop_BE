@@ -15,6 +15,10 @@ urlpatterns = [
     path('auth/refresh/', TokenRefreshView.as_view()),
     path('auth/register/', views.RegisterView.as_view()),
     path('auth/admin/login/', views.LoginView.as_view()),
+    path('extras/', views.extras, name="Extras"),
+    path('model/', views.model, name="Model"),
+    path('type/', views.type, name="Type"),
+    path('gyarto/', views.gyarto, name="Gyarto"),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

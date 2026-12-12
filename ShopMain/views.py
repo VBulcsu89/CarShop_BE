@@ -4,8 +4,10 @@ from rest_framework.response import Response
 from rest_framework import generics
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .models import Car
-from .Serializers import SerRegister, SerCar, SerHome, SerDes, SerToken
+from .models import Car, Extras
+from .Serializers import SerRegister, SerCar, SerHome, SerDes, SerToken, SerExtras
+from .Serializers import SerModel, SerType, SerGyarto
+from .models import Model, Type, Gyarto, Extras
 
 @api_view(["GET"])
 def view_home(request):
@@ -15,7 +17,7 @@ def view_home(request):
 
 
 @api_view(["GET","POST"])
-@permission_classes([IsAuthenticated])
+#@permission_classes([IsAuthenticated])
 def view_des(request):
 
     #GET
@@ -75,3 +77,27 @@ class RegisterView(generics.CreateAPIView):
 
 class LoginView(TokenObtainPairView):
     serializer_class = SerToken
+
+@api_view(["GET"])
+def extras(request):
+    extras = Extras.objects.all()
+    ser = SerExtras(extras, many=True)
+    return Response(ser.data)
+
+@api_view(["GET"])
+def model(request):
+    models = Model.objects.all()
+    ser = SerModel(models, many=True)
+    return Response(ser.data)
+
+@api_view(["GET"])
+def type(request):
+    types = Type.objects.all()
+    ser = SerType(types, many=True)
+    return Response(ser.data)
+
+@api_view(["GET"])
+def gyarto(request):
+    gyartos = Gyarto.objects.all()
+    ser = SerGyarto(gyartos, many=True)
+    return Response(ser.data)

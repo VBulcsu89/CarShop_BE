@@ -85,7 +85,7 @@ class Car(models.Model):
     )
     colour = models.CharField(max_length=255, default="Vörös")
     prd_yr = models.IntegerField()
-    registration_date = models.DateTimeField()
+    registration_date = models.DateField()
     mileages_km = models.IntegerField()
     price_eur = models.IntegerField()
     notes = models.CharField(max_length=255)

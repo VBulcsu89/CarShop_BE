@@ -57,23 +57,40 @@ class SerHome(serializers.ModelSerializer):
     drive_method = serializers.IntegerField(source="type_id.drive_method", read_only=True)
     le = serializers.IntegerField(source="type_id.le", read_only=True)
     gearbox = serializers.IntegerField(source="type_id.gearbox", read_only=True)
+    can_delete = serializers.SerializerMethodField()
 
     class Meta:
         model = Car
         fields = ["id", "gyarto", "model", "eng_volume", "type",
                   "drive_method", "le", "gearbox",
-                  "colour", "registration_date", "price_eur","images","mileages_km"]
+                  "colour", "registration_date", "price_eur", "images",
+                  "mileages_km", "can_delete"]
 
+    def get_can_delete(self, obj):
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        return bool(
+            user
+            and user.is_authenticated
+            and (user.is_staff or obj.owner_id == user.id)
+        )
 
 class SerDes(SerHome):
-
     extras = SerExtras(many=True, read_only=True)
     owner = serializers.CharField(source="owner.username", read_only=True, allow_null=True)
 
-
     class Meta:
         model = Car
-        fields = SerHome.Meta.fields + ["vin_code","template_plate","extras","owner"]
+        fields = SerHome.Meta.fields + ["vin_code", "template_plate", "extras", "owner"]
+
+    def get_can_delete(self, obj):
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        return bool(
+            user
+            and user.is_authenticated
+            and (user.is_staff or obj.owner_id == user.id)
+        )
 
 
 

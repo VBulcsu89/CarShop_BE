@@ -12,7 +12,7 @@ from .models import Model, Type, Gyarto, Extras
 @api_view(["GET"])
 def view_home(request):
     cars = Car.objects.select_related("gyarto_id", "model_Id", "type_id")
-    return Response(SerHome(cars, many=True).data)
+    return Response(SerHome(cars, many=True, context={"request": request}).data)
 
 
 
@@ -27,7 +27,7 @@ def view_des(request):
                 .select_related("gyarto_id", "model_Id", "type_id")
                 .prefetch_related("extras")
             )
-        ser = SerDes(cars, many=True)
+        ser = SerDes(cars, many=True, context={"request": request})
         return Response(ser.data)
 
     #POST
@@ -48,26 +48,31 @@ def view_des_id(request, pk):
             .prefetch_related("extras")
             .get(id=pk)
         )
-    except: return Response(status=404)
+    except Car.DoesNotExist:
+        return Response(status=404)
 
-    #LEKÉRÉS
+    # LEKÉRÉS
     if request.method == "GET":
-        ser = SerDes(car)
+        ser = SerDes(car, context={"request": request})
         return Response(ser.data)
 
-    #UPDATE
+    # MÓDOSÍTÁS ÉS TÖRLÉS: csak staff vagy a feltöltő
     if not (request.user.is_staff or request.user.id == car.owner_id):
-        return Response({"detail": "Csak a saját autódat törölheted."},status=403)
-    
-    elif request.method == "PUT":
+        return Response(
+            {"detail": "Ehhez nincs jogosultságod: csak a feltöltő vagy staff módosíthatja és törölheti az autót."},
+            status=403,
+        )
+
+    # UPDATE
+    if request.method == "PUT":
         ser = SerCar(car, data=request.data)
-        if (ser.is_valid()):
+        if ser.is_valid():
             ser.save()
             return Response(ser.data)
-        else: return Response({"detail": "Ehhez nincs jogosultágod."}, status=400)
+        return Response(ser.errors, status=400)
 
-    #DELETE
-    elif request.method == "DELETE":
+    # DELETE
+    if request.method == "DELETE":
         car.delete()
         return Response(status=204)
 

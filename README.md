@@ -4,7 +4,7 @@ Felhasználó #1: Zsolt_Zs / qwertzu8
 
 Szerver indítási adatok:
 - 
-- .venv/Script\Activate // python -m venv .venv
+- .venv\Scripts\Activate // python -m venv .venv
 - pip install -r requirement.txt
 - python manage.py runserver
 

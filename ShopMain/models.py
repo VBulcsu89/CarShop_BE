@@ -100,5 +100,23 @@ class Car(models.Model):
             if self.type_id.model_Id_id != self.model_Id_id:
                 raise ValidationError({"type_id": "Ez a típus nem ehhez a modelhez tartozik"})
 
+class SiteSetting(models.Model):
+    EVENT_CHOICES = [
+        ("auto", "Automatikus (időzített)"),
+        ("none", "Alap kinézet"),
+        ("christmas", "Karácsony / Tél"),
+        ("halloween", "Halloween"),
+        ("easter", "Húsvét"),
+    ]
+    event_mode = models.CharField(
+        max_length=20, choices=EVENT_CHOICES, default="auto"
+    )
 
+    @classmethod
+    def get_solo(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def __str__(self):
+        return f"Aktív esemény mód: {self.get_event_mode_display()}"
     

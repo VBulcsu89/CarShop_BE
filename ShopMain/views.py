@@ -7,7 +7,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from .models import Car, Extras
 from .Serializers import SerRegister, SerCar, SerHome, SerDes, SerToken, SerExtras
 from .Serializers import SerModel, SerType, SerGyarto
-from .models import Model, Type, Gyarto, Extras
+from .models import Model, Type, Gyarto, Extras, SiteSetting
 
 @api_view(["GET"])
 def view_home(request):
@@ -106,3 +106,23 @@ def gyarto(request):
     gyartos = Gyarto.objects.all()
     ser = SerGyarto(gyartos, many=True)
     return Response(ser.data)
+
+@api_view(["GET", "PATCH"])
+@permission_classes([AllowAny])
+def site_theme_view(request):
+    setting = SiteSetting.get_solo()
+
+    if request.method == "PATCH":
+        # Csak bejelentkezett admin (is_staff) módosíthatja
+        if not request.user or not request.user.is_authenticated or not request.user.is_staff:
+            return Response({"detail": "Admin jogosultság szükséges."}, status=403)
+
+        mode = request.data.get("event_mode")
+        valid_modes = {choice[0] for choice in SiteSetting.EVENT_CHOICES}
+        if mode not in valid_modes:
+            return Response({"detail": "Érvénytelen téma érték."}, status=400)
+
+        setting.event_mode = mode
+        setting.save()
+
+    return Response({"event_mode": setting.event_mode})
